@@ -83,6 +83,6 @@ the running systems is the remediation step above.
 
 ## Output
 
-- [ ] Public findings repo with overview README
+- [x] Public findings repo with overview README — https://github.com/lioilsources/SecOps
 - [ ] One real upstream vulnerability (have: `apify/apify-claude-code-plugin#27`)
 - [ ] Hack The Box profile started
