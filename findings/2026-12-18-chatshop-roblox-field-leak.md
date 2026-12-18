@@ -5,6 +5,7 @@
 **Class:** data exfiltration (field-level broken authorization)
 **Verdict:** **vulnerable** (static, high confidence; dynamic reproduction pending isolated copy)
 **Impact:** medium-high
+**Status:** **FIX READY** — branch `fix/catalog-internal-field-leak` (`redactInternalAttributes` in `scanCards` + `TestRedactInternalAttributes`); strips `ugc_id`/`prompt`/`backend`/`source_pipeline`/`verdict`/`verdict_reasons`. RobloxMarket has no git remote, so the branch awaits a push by the owner (Go vet/build/unit test green; full `make test` = Postgres e2e + svelte-check pending owner env).
 
 ## Hypothesis
 

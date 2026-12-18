@@ -2,6 +2,9 @@
 run/*
 !run/.gitkeep
 
+# Working plan (Czech runbook) — stays local, not part of the public portfolio
+Prompts/
+
 # Secrets — never committed
 .env
 .env.*

@@ -5,6 +5,7 @@
 **Class:** broken authorization
 **Verdict:** **vulnerable** (static, high confidence; dynamic reproduction pending isolated copy)
 **Impact:** high
+**Status:** **FIXED** — lioilsources/AiStack PR #57 (merged 2026-12-18): `withCtrlAuth` middleware fails closed (503 when `GATEWAY_CTRL_TOKEN` unset, 401 without a valid Bearer token), model proxies untouched. Deploy requires setting the secret.
 
 ## Hypothesis
 

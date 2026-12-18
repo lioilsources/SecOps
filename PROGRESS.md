@@ -68,8 +68,14 @@ Dynamic reproduction pending isolated copies.
 ## Hardening (Day 13–14)
 
 - [x] Combine into one [`playbooks/agent-hardening.md`](playbooks/agent-hardening.md) — 8 cross-cutting defences, each tied to a finding (gap) or a control that held
-- [~] Regression test from each broken payload — first one shipped: PromoClown #36 `TestRequeueFailedTributesCapsMaxAttempts`
-- [ ] Apply the playbook's items to the live systems (owner decision — see §1–7 priority order): AiStack auth+limits, LeapDoctor `lines` fix, RobloxMarket field whitelist, injection framing
+- [x] Regression test from each broken payload — shipped with every fix below (`TestRequeueFailedTributesCapsMaxAttempts`, `TestClampLinesRejectsInjection`, `TestRedactInternalAttributes`, `TestWithCtrlAuth`/`TestValidBearer`)
+- [~] Apply the playbook's items to the live systems — fixes landed/ready:
+  - [x] PromoClown denial-of-wallet — #36 (merged)
+  - [x] LeapDoctor root command injection — LeapDoctor #1 (merged)
+  - [x] AiStack control plane `/ctrl/*` auth — AiStack #57 (merged; deploy needs `GATEWAY_CTRL_TOKEN`)
+  - [~] RobloxMarket internal-field leak — branch `fix/catalog-internal-field-leak` (no remote → owner push)
+  - [ ] AiStack `/v1` master key + rpm/tpm/budget (no-auth-roles + DoW) — breaking, needs coordinated key rollout
+  - [ ] Indirect-injection framing in ChatShop / MCP servers (treat retrieved data as untrusted)
 
 The playbook covers isolation, least privilege, egress default-deny and
 behaviour detection as recommendations keyed to the findings; applying them to

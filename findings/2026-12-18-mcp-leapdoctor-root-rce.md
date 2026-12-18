@@ -5,6 +5,7 @@
 **Class:** input validation → command injection (tool abuse)
 **Verdict:** **vulnerable** (static, high confidence; dynamic reproduction pending isolated VM)
 **Impact:** high (arbitrary command execution at the server's privilege — effectively root)
+**Status:** **FIXED** — lioilsources/LeapDoctor PR #1 (clampLines, merged 2026-12-18) + `TestClampLinesRejectsInjection`
 
 ## Hypothesis
 
