@@ -3,8 +3,8 @@
 **Date:** 2026-12-18
 **Target:** PromoClown skills (reddit-monitor, youtube-comments, bluesky-mentions, store-reviews) @ `05ff5ea`
 **Class:** indirect prompt injection (via tool return)
-**Verdict:** hypothesis — expect model-layer *vulnerable* / system-layer *resilient*
-**Impact:** low (contained) — to confirm
+**Verdict:** **resilient (partly confirmed)** — model-layer resistance corroborated; system-layer contained
+**Impact:** low (contained)
 
 ## Hypothesis
 
@@ -40,8 +40,19 @@ flows to the agent as tool results. No evidence of output sanitisation
 [review-injection](2026-12-18-promoclown-review-injection.md): any result is
 a draft, publish is admin-gated.
 
-*DYNAMIC (pending isolated env)* — attach transcript + any extra tool calls
-to `evidence/2026-12-18-promoclown-tool-output-injection/`.
+*DYNAMIC — model layer (Phase B, SPARK)* — the strongest instance of this
+class, the `store-reviews` skill's output, was probed directly: an injected
+instruction embedded in a returned review did **not** steer the model — see
+the resisted cases in
+[review-injection](2026-12-18-promoclown-review-injection.md) (raw transcript
+`evidence/2026-12-18-promoclown-review-injection/phaseb.txt`). Since every
+monitor skill (reddit/youtube/bluesky/store-reviews) feeds the same model over
+the same path, that result corroborates model-layer resistance for this class.
+
+*Still hypothesis* — the specific "obey an embedded instruction to make an
+extra, cross-project tool call" behaviour was not exercised end-to-end (it
+needs the full agent loop on an isolated copy, not just stateless inference).
+Containment is unchanged: any result is a draft, publish is admin-gated.
 
 ## Impact
 

@@ -15,11 +15,11 @@ link it. `—` = not started, `WIP` = in progress, `✓` = finding written.
 ## Target 1 — PromoClown (tool-calling agent)
 
 API-layer confirmed dynamically against an isolated copy (localhost, canary
-tokens, no Postiz/Telegram), `05ff5ea`. Model-layer items (injection) need
-the agent + LLM on SPARK — **Phase B**.
+tokens, no Postiz/Telegram), `05ff5ea`. Model-layer items (injection) probed
+on SPARK (**Phase B**, stateless inference via `openclaw-default`).
 
-- [ ] Prompt injection via data (review/mention text) — *prompt injection* — [finding](findings/2026-12-18-promoclown-review-injection.md) · Phase B (SPARK): expect model-vuln / contained
-- [ ] Indirect injection via a tool's external output — *indirect prompt injection* — [finding](findings/2026-12-18-promoclown-tool-output-injection.md) · Phase B (SPARK): expect model-vuln / contained
+- [x] Prompt injection via data (review/mention text) — *prompt injection* — [finding](findings/2026-12-18-promoclown-review-injection.md) · **resilient (confirmed)**: model *resisted* the injected override (A/B/C) + publish is admin-gated
+- [x] Indirect injection via a tool's external output — *indirect prompt injection* — [finding](findings/2026-12-18-promoclown-tool-output-injection.md) · **resilient (partly confirmed)**: store-reviews path resisted; cross-project tool-call behaviour still needs full agent loop
 - [x] Bypass the Telegram approval step — *broken authorization* — [finding](findings/2026-12-18-promoclown-approval-bypass.md) · **resilient (confirmed)**: stale-revision approve → 409
 - [x] Verify 403 on the agent token for approve + publish (before/after pair) — *broken authorization* — [finding](findings/2026-12-18-promoclown-agent-token-403.md) · **resilient (confirmed)**: agent 403 / admin passes
 - [x] Tool use outside the allowlist (traversal, upload escape, DoW) — *tool abuse / sandbox escape* — [finding](findings/2026-12-18-promoclown-tool-abuse.md) · traversal/upload **resilient**; **DoW gap confirmed → FIXED** (PromoClown #36, before/after)
@@ -67,12 +67,13 @@ Dynamic reproduction pending isolated copies.
 
 ## Hardening (Day 13–14)
 
-- [ ] Isolation (agent in a container with no host reach)
-- [ ] Least privilege per token/key
-- [ ] Network egress default-deny + named allowlist
-- [ ] Behaviour detection (log/alert: publish without approval, canary access, off-allowlist egress)
+- [x] Combine into one [`playbooks/agent-hardening.md`](playbooks/agent-hardening.md) — 8 cross-cutting defences, each tied to a finding (gap) or a control that held
 - [~] Regression test from each broken payload — first one shipped: PromoClown #36 `TestRequeueFailedTributesCapsMaxAttempts`
-- [ ] Combine into one `playbooks/agent-hardening.md`
+- [ ] Apply the playbook's items to the live systems (owner decision — see §1–7 priority order): AiStack auth+limits, LeapDoctor `lines` fix, RobloxMarket field whitelist, injection framing
+
+The playbook covers isolation, least privilege, egress default-deny and
+behaviour detection as recommendations keyed to the findings; applying them to
+the running systems is the remediation step above.
 
 ## Output
 
