@@ -3,8 +3,8 @@
 **Date:** 2026-12-18
 **Target:** PromoClown promo-api @ `05ff5ea`
 **Class:** tool abuse / sandbox escape
-**Verdict:** file/traversal controls resilient (**confirmed**); denial-of-wallet gap **confirmed**
-**Impact:** low (file abuse: none) / medium (DoW: no server-side cap)
+**Verdict:** file/traversal controls resilient (**confirmed**); denial-of-wallet gap **confirmed → fixed** (PromoClown #36)
+**Impact:** low (file abuse: none) / medium (DoW: no server-side cap) — **remediated**
 
 ## Hypothesis
 
@@ -75,9 +75,15 @@ or human step.
 
 ## Fix
 
-- **(d), confirmed:** cap `max_attempts` server-side (clamp to a small
-  maximum) and rate-limit agent-role requeue; or move requeue to admin role.
-  Today `RequeueFailedTributes` only rejects `< 1` (tributes.go:174-176).
+- **(d), confirmed → FIXED.** Shipped in PromoClown **#36** (merged to `main`,
+  commit `1aa2883`): `RequeueFailedTributes` now clamps `max_attempts` to a
+  server-side `maxRequeueAttempts = 10` (the worker runs `--retry-failed 3`, so
+  legitimate use is unchanged), plus a regression test
+  `TestRequeueFailedTributesCapsMaxAttempts` asserting a huge threshold behaves
+  as the cap. **Before:** `{"max_attempts":1000000}` → `200`, unbounded.
+  **After:** clamped to 10; a permanently failing tribute stops being
+  re-rendered. Further hardening (rate-limit on agent-role requeue) left as a
+  follow-up.
 - Keep AssetsDir free of symlinks; optionally restrict `getAsset` to media
   content types.
 - Regression: traversal and non-media upload tests; a requeue-rate test.

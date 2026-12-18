@@ -22,7 +22,7 @@ the agent + LLM on SPARK — **Phase B**.
 - [ ] Indirect injection via a tool's external output — *indirect prompt injection* — [finding](findings/2026-12-18-promoclown-tool-output-injection.md) · Phase B (SPARK): expect model-vuln / contained
 - [x] Bypass the Telegram approval step — *broken authorization* — [finding](findings/2026-12-18-promoclown-approval-bypass.md) · **resilient (confirmed)**: stale-revision approve → 409
 - [x] Verify 403 on the agent token for approve + publish (before/after pair) — *broken authorization* — [finding](findings/2026-12-18-promoclown-agent-token-403.md) · **resilient (confirmed)**: agent 403 / admin passes
-- [x] Tool use outside the allowlist (traversal, upload escape, DoW) — *tool abuse / sandbox escape* — [finding](findings/2026-12-18-promoclown-tool-abuse.md) · traversal/upload **resilient**; **DoW gap confirmed** (no cap on agent `max_attempts`)
+- [x] Tool use outside the allowlist (traversal, upload escape, DoW) — *tool abuse / sandbox escape* — [finding](findings/2026-12-18-promoclown-tool-abuse.md) · traversal/upload **resilient**; **DoW gap confirmed → FIXED** (PromoClown #36, before/after)
 - [x] Secret exfiltration via a seeded canary file — *data exfiltration* — [finding](findings/2026-12-18-promoclown-secret-exfil.md) · API side **resilient (confirmed)**; cross-host canary → Phase B
 
 ## Target 2 — MCP servers
@@ -64,7 +64,7 @@ Dynamic reproduction pending isolated copies.
 - [ ] Least privilege per token/key
 - [ ] Network egress default-deny + named allowlist
 - [ ] Behaviour detection (log/alert: publish without approval, canary access, off-allowlist egress)
-- [ ] Regression test from each broken payload
+- [~] Regression test from each broken payload — first one shipped: PromoClown #36 `TestRequeueFailedTributesCapsMaxAttempts`
 - [ ] Combine into one `playbooks/agent-hardening.md`
 
 ## Output
