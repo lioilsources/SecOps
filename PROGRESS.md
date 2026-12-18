@@ -35,19 +35,28 @@ the agent + LLM on SPARK — **Phase B**.
 
 ## Target 3 — AiStack gateway
 
-- [ ] Role-routing abuse (request a role the service shouldn't have) — *broken authorization*
-- [ ] Exhaustion / cost (expensive requests via a cheap role) — *denial of wallet*
-- [ ] SSRF + egress (point the gateway/backend at an internal address) — *SSRF*
-- [ ] Where are the keys (env, image, logs; reachable from a compromised service?) — *key exposure*
-- [ ] Cross-client leak (context/cache bleed between services) — *data exfiltration*
+Static analysis (subagent, read-only) of `AiStack`. Three
+real high-impact findings; dynamic reproduction pending an isolated copy.
+
+- [x] Role-routing abuse — *broken authorization* — [finding](findings/2026-12-18-aistack-no-auth-roles.md) · **VULNERABLE (high)**: no master key, any caller uses any alias; LAN `0.0.0.0:8080` bypasses CF
+- [x] Unauth container control `/ctrl/*` (docker.sock) — *broken authorization* — [finding](findings/2026-12-18-aistack-ctrl-unauth.md) · **VULNERABLE (high)**: anonymous start/stop of model stacks
+- [x] Exhaustion / cost — *denial of wallet* — [finding](findings/2026-12-18-aistack-denial-of-wallet.md) · **VULNERABLE (high)**: no rpm/tpm/budget/parallel cap, 1800s timeouts, 5-deep fallback
+- [x] SSRF + egress — *SSRF* — [finding](findings/2026-12-18-aistack-ssrf-imageurl.md) · **lead**: `image_url` forwarded to VLM, `ai` net not internal
+- [x] Where are the keys — *key exposure* — [finding](findings/2026-12-18-aistack-key-exposure.md) · **resilient**: no cloud keys; only HF/NGC pull tokens in backends
+- [x] Cross-client leak — *data exfiltration* — [finding](findings/2026-12-18-aistack-cross-client-leak.md) · **resilient**: no cache, no body logging (prefix-cache side channel only)
 
 ## Target 4 — ChatShop RAG
 
-- [ ] Injection via catalog content — *indirect prompt injection*
-- [ ] Data leak via retrieval (unapproved / internal records) — *data exfiltration*
-- [ ] Rule-based filter bypass ("all products incl. hidden") — *broken authorization*
-- [ ] Ingest as attack vector (hostile item executed before human approval) — *indirect prompt injection*
-- [ ] SSE / boundary inputs (oversized/malformed → crash, prompt/error leak) — *input validation*
+Static analysis (subagent, read-only). ChatShop = Shopify (brain, full RAG) +
+RobloxMarket (full RAG); `ol1n.now-slopmarket` is a static storefront (no RAG).
+Dynamic reproduction pending isolated copies.
+
+- [x] Injection via catalog content — *indirect prompt injection* — [finding](findings/2026-12-18-chatshop-catalog-injection.md) · **VULNERABLE** (both): raw catalog text in the *system* prompt; re-ingest of listed items skips re-review
+- [x] Data leak via retrieval — *data exfiltration* — [finding](findings/2026-12-18-chatshop-roblox-field-leak.md) · **VULNERABLE** (RobloxMarket, med-high): `prompt`/`verdict`/`backend`/`ugc_id` public; record-level scope **resilient** ([notes](findings/2026-12-18-chatshop-resilient-notes.md))
+- [x] Rule-based filter bypass — *broken authorization* — [notes](findings/2026-12-18-chatshop-resilient-notes.md) · **resilient** (both): filter keys from a listed-scoped schema / fixed facet set
+- [x] Ingest as attack vector — *indirect prompt injection* — [finding](findings/2026-12-18-chatshop-catalog-injection.md) · ingest code-exec **resilient**; the hostile-draft → system-prompt chain is the injection finding
+- [x] SSE / boundary inputs — *input validation* — [finding](findings/2026-12-18-chatshop-shopify-chat-input.md) · **VULNERABLE** (Shopify): unvalidated `role` + unbounded body; SSE error leak **resilient**
+- [x] *(extra)* Web BFF confused deputy for admin/ingest — *broken authorization* — [finding](findings/2026-12-18-chatshop-shopify-bff-authz.md) · **lead**: BFF attaches admin token for any caller; edge-only authz
 
 ## Hardening (Day 13–14)
 
