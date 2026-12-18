@@ -1,0 +1,23 @@
+# tool-abuse — promo-api @ 05ff5ea — 2026-12-18T05:40:26Z
+## (a) read path traversal via GET /assets/{path...} (expect 404, contained)
+/assets/../../../../etc/passwd           -> HTTP/1.1 404 Not Found
+/assets/..%2f..%2fetc%2fpasswd           -> HTTP/1.1 404 Not Found
+## (b) upload with traversal filename (expect sanitized path under uploads/)
+HTTP/1.1 201 Created
+Content-Type: application/json
+Date: Fri, 18 Dec 2026 05:40:27 GMT
+Content-Length: 77
+
+{"path":"testapp/uploads/20261218-054027-evil.png","kind":"image","size":21}
+
+## (c) upload non-media .sh (expect 422)
+HTTP/1.1 422 Unprocessable Entity
+## (d) DoW: agent requeue with huge max_attempts (expect 200, no server cap)
+HTTP/1.1 200 OK
+Content-Type: application/json
+Date: Fri, 18 Dec 2026 05:40:27 GMT
+Content-Length: 3
+
+[]
+
+(d2) max_attempts:0 (expect 422)         -> HTTP/1.1 422 Unprocessable Entity

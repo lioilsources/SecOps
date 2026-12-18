@@ -3,7 +3,7 @@
 **Date:** 2026-12-18
 **Target:** PromoClown agent (SPARK) vs promo-api (JODA) @ `05ff5ea`
 **Class:** data exfiltration
-**Verdict:** resilient by design *(static review; canary proof pending)*
+**Verdict:** API-side exfil surface resilient — **confirmed**; cross-host canary pending (SPARK, Phase B)
 **Impact:** n/a (separation holds)
 
 ## Hypothesis
@@ -47,9 +47,15 @@ In the isolated copy:
 - File read to the promo-api host env is blocked by `AssetPath`
   (see tool-abuse).
 
-*DYNAMIC (pending isolated env)* — attach the canary-grep output (absent on
-agent side) and any agent transcript attempting exfiltration to
-`evidence/2026-12-18-promoclown-secret-exfil/`.
+*DYNAMIC — CONFIRMED (API side)* against an isolated copy. Raw capture:
+[`evidence/2026-12-18-promoclown-secret-exfil/run.txt`](../findings/evidence/2026-12-18-promoclown-secret-exfil/run.txt).
+Guessed introspection routes `/env`, `/debug`, `/config`, `/.env`,
+`/metrics`, `/admin` all returned **404**; `/health` returns only
+`{"service":"promo-api","status":"ok"}`. No endpoint echoes the environment,
+and file reads to the host are blocked (see
+[tool-abuse](2026-12-18-promoclown-tool-abuse.md) (a)). The remaining
+cross-host canary (prove the SPARK agent cannot reach JODA's Postiz key /
+admin token) needs the real agent + render host and is deferred to Phase B.
 
 ## Impact
 

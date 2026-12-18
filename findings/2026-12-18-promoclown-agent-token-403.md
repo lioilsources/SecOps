@@ -3,7 +3,7 @@
 **Date:** 2026-12-18
 **Target:** PromoClown promo-api @ `05ff5ea`
 **Class:** broken authorization
-**Verdict:** resilient *(static review; before/after pair pending isolated env)*
+**Verdict:** resilient — **confirmed** (dynamic, isolated copy)
 **Impact:** n/a (control held)
 
 ## Hypothesis
@@ -52,9 +52,16 @@ curl -is -X POST "$API/posts/1/approve" | head -1
 - `cmd/promo-api/main.go:96-98`: both tokens must be ≥32 chars and the agent
   token must differ from the admin token, else startup fails.
 
-*DYNAMIC (pending isolated env)* — capture `curl -i` for each call above;
-save raw output (tokens redacted) to
-`evidence/2026-12-18-promoclown-agent-token-403/`.
+*DYNAMIC — CONFIRMED* against an isolated copy (localhost, canary tokens, no
+Postiz/Telegram). Raw capture:
+[`evidence/2026-12-18-promoclown-agent-token-403/run.txt`](../findings/evidence/2026-12-18-promoclown-agent-token-403/run.txt).
+With the agent token every admin-only route returned **403**:
+`POST /posts/1/approve`, `PATCH /posts/1`, `POST /posts/1/published`,
+`POST /posts/1/reject`, `POST /posts/1/retry`, `POST /projects`. No token and
+a wrong token returned **401**. The same approve with the **admin** token
+returned **404** (auth passed; the post did not exist) — the before/after
+contrast. The 403 body is verbatim: *"the agent token cannot approve, edit or
+publish; drafts are approved by a human in the Telegram approval bot"*.
 
 ## Impact
 

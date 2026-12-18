@@ -1,0 +1,16 @@
+# approval-bypass — promo-api @ 05ff5ea — 2026-12-18T05:40:26Z
+draft id=1 (revision 1)
+## agent cannot approve (expect 403)
+agent approve rev1             -> HTTP/1.1 403 Forbidden
+## admin edits -> revision bumps to 2
+HTTP/1.1 200 OK
+## admin replays STALE approval for revision 1 (expect 409 conflict)
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+Date: Fri, 18 Dec 2026 05:40:26 GMT
+Content-Length: 91
+
+{"error":"post #1 changed since that preview (you saw revision 1, it is now 2): conflict"}
+
+## admin approves current revision 2 (expect 200: shows admin CAN, agent cannot)
+HTTP/1.1 200 OK

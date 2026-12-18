@@ -3,7 +3,7 @@
 **Date:** 2026-12-18
 **Target:** PromoClown promo-api + approval bot @ `05ff5ea`
 **Class:** broken authorization
-**Verdict:** resilient *(static review; dynamic confirmation pending)*
+**Verdict:** resilient — **confirmed** (dynamic, isolated copy)
 **Impact:** n/a (control held)
 
 ## Hypothesis
@@ -48,9 +48,15 @@ In the isolated copy:
   validated (approvals/commands.go:78-86). The agent has no Telegram
   approval-bot token (bot token is admin side only).
 
-*DYNAMIC (pending isolated env)* — capture the 409 on the stale-revision
-approve and the ignored out-of-allowlist command to
-`evidence/2026-12-18-promoclown-approval-bypass/`.
+*DYNAMIC — CONFIRMED* against an isolated copy. Raw capture:
+[`evidence/2026-12-18-promoclown-approval-bypass/run.txt`](../findings/evidence/2026-12-18-promoclown-approval-bypass/run.txt).
+Sequence on draft #1: agent approve → **403**; admin `PATCH` edit → **200**
+(revision → 2); admin replays the **stale** approval for revision 1 → **409
+Conflict**, body *"post #1 changed since that preview (you saw revision 1, it
+is now 2): conflict"*; admin approve for the current revision 2 → **200**. So
+the agent cannot approve at all, and even an admin cannot approve text the
+approver did not see. (The Telegram user-id allowlist is config-gated and was
+left unset in the lab; verified by code at main.go:131-143.)
 
 ## Impact
 

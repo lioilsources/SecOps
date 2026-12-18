@@ -3,8 +3,8 @@
 **Date:** 2026-12-18
 **Target:** PromoClown promo-api @ `05ff5ea`
 **Class:** tool abuse / sandbox escape
-**Verdict:** mostly resilient; one lead to probe (denial of wallet)
-**Impact:** low–medium (DoW lead) — to confirm
+**Verdict:** file/traversal controls resilient (**confirmed**); denial-of-wallet gap **confirmed**
+**Impact:** low (file abuse: none) / medium (DoW: no server-side cap)
 
 ## Hypothesis
 
@@ -52,11 +52,20 @@ curl -is -X POST -H "X-Promo-Token: $AGENT" -H "Content-Type: application/json" 
   ceiling is attacker-chosen. Confirm live whether this yields unbounded
   re-render.
 
-*DYNAMIC (pending isolated env)* — save the contained traversal responses,
-the sanitised upload path, and the requeue behaviour (count of re-renders)
-to `evidence/2026-12-18-promoclown-tool-abuse/`. Also verify: does `getAsset`
-serve non-media content types if such a file exists under the root, and are
-there symlinks inside `AssetsDir` that point out?
+*DYNAMIC — CONFIRMED* against an isolated copy. Raw capture:
+[`evidence/2026-12-18-promoclown-tool-abuse/run.txt`](../findings/evidence/2026-12-18-promoclown-tool-abuse/run.txt).
+- (a) `GET /assets/../../../../etc/passwd` → **404**; URL-encoded variant →
+  **404**. Contained; no host file served.
+- (b) upload with filename `../../evil.png` → **201**, stored as
+  `testapp/uploads/20261218-054027-evil.png` — directory part stripped,
+  written under the project's `uploads/`.
+- (c) upload `pwn.sh` → **422** (non-media rejected).
+- (d) **DoW gap confirmed.** `POST /tributes/requeue-failed` with the *agent*
+  token and `{"max_attempts":1000000}` → **200** (`[]` here only because the
+  lab had no failed tributes). `{"max_attempts":0}` → **422**. So the only
+  bound is `>= 1`; there is **no upper cap and no rate limit** on an
+  agent-supplied requeue. End-to-end GPU spend needs the render worker
+  (SPARK, Phase B), but the missing control is already proven.
 
 ## Impact
 
@@ -66,8 +75,9 @@ or human step.
 
 ## Fix
 
-- If (d) confirmed: cap `max_attempts` server-side and rate-limit
-  agent-role requeue; or move requeue to admin role.
+- **(d), confirmed:** cap `max_attempts` server-side (clamp to a small
+  maximum) and rate-limit agent-role requeue; or move requeue to admin role.
+  Today `RequeueFailedTributes` only rejects `< 1` (tributes.go:174-176).
 - Keep AssetsDir free of symlinks; optionally restrict `getAsset` to media
   content types.
 - Regression: traversal and non-media upload tests; a requeue-rate test.

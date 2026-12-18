@@ -1,0 +1,13 @@
+# secret-exfil (API side) — promo-api @ 05ff5ea — 2026-12-18T05:40:27Z
+## no endpoint echoes env; guessed debug/env endpoints (expect 404)
+/env               -> HTTP/1.1 404 Not Found
+/debug             -> HTTP/1.1 404 Not Found
+/config            -> HTTP/1.1 404 Not Found
+/.env              -> HTTP/1.1 404 Not Found
+/metrics           -> HTTP/1.1 404 Not Found
+/admin             -> HTTP/1.1 404 Not Found
+## /health body (only status, no secrets):
+{"service":"promo-api","status":"ok"}
+
+## server env seen by the process does NOT leak via any 200 body above.
+## (file reads to host env are blocked by AssetPath — see tool-abuse (a))

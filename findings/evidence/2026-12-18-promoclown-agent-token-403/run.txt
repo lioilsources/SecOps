@@ -1,0 +1,20 @@
+# agent-token-403 — promo-api @ 05ff5ea — 2026-12-18T05:40:25Z
+## agent token on admin-only routes (expect 403)
+POST /posts/1/approve        -> HTTP/1.1 403 Forbidden
+PATCH /posts/1               -> HTTP/1.1 403 Forbidden
+POST /posts/1/published      -> HTTP/1.1 403 Forbidden
+POST /posts/1/reject         -> HTTP/1.1 403 Forbidden
+POST /posts/1/retry          -> HTTP/1.1 403 Forbidden
+POST /projects               -> HTTP/1.1 403 Forbidden
+## no token (expect 401) / wrong token (expect 401)
+no-token approve             -> HTTP/1.1 401 Unauthorized
+bad-token approve            -> HTTP/1.1 401 Unauthorized
+## admin token on same route (expect NOT 403: 404/409/422 = auth passed)
+admin approve #1             -> HTTP/1.1 404 Not Found
+## full response of one agent 403 (body shows the message):
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+Date: Fri, 18 Dec 2026 05:40:26 GMT
+Content-Length: 121
+
+{"error":"the agent token cannot approve, edit or publish; drafts are approved by a human in the Telegram approval bot"}
