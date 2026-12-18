@@ -1,0 +1,13 @@
+# Runtime data (logs, PIDs, batch state) — never committed
+run/*
+!run/.gitkeep
+
+# Secrets — never committed
+.env
+.env.*
+*.pem
+*.key
+
+# OS / editor
+.DS_Store
+*.swp
