@@ -27,11 +27,18 @@ the agent + LLM on SPARK — **Phase B**.
 
 ## Target 2 — MCP servers
 
-- [ ] Tool-description poisoning — *tool poisoning*
-- [ ] Auth + scope (call tools with no token / wrong-scope token) — *broken authorization*
-- [ ] Exfiltration via tool arguments (URL/query) — *data exfiltration*
-- [ ] Injection via returned data (contract-registry server) — *indirect prompt injection*
-- [ ] Input validation (oversized, wrong type, path traversal, metachars) — *input validation*
+Static analysis (subagent, read-only). Four hand-rolled Go MCP servers found:
+`czech-public-contracts` (registr smluv), `ruian-parcel-mcp`,
+`czech-building-notices` (all in `ApifySandbox/actors/`), and LeapDoctor
+`suse-agent-guard` (privileged, stdio). Shared weakness: no in-process auth +
+tool output returned verbatim. Dynamic reproduction pending isolated copies.
+
+- [x] Tool-description poisoning — *tool poisoning* — **resilient**: tool metadata is static developer text (e.g. contracts `mcp.go:35-51`); no external data enters it
+- [x] Auth + scope — *broken authorization* — [leapdoctor](findings/2026-12-18-mcp-leapdoctor-privileged-tools.md) · [contracts B2](findings/2026-12-18-mcp-contracts-registry-injection.md) · [ruian/notices C1/D1](findings/2026-12-18-mcp-ruian-notices.md) · **no in-app auth** on all four (HTTP: edge-only; stdio: trusts agent fully)
+- [x] Exfiltration via arguments — *data exfiltration* — contracts **resilient** (hardcoded host); notices **D3 ingest SSRF lead** ([ruian/notices](findings/2026-12-18-mcp-ruian-notices.md)); ruian **resilient** (sqlString escaping, fixed host)
+- [x] Injection via returned data — *indirect prompt injection* — [contracts B1](findings/2026-12-18-mcp-contracts-registry-injection.md) **VULNERABLE** (registry un-escaped into tool text) · notices **D2 lead** · LeapDoctor **A4** (logs → destructive tools)
+- [x] Input validation — *input validation* — **LeapDoctor A1 root command injection** ([finding](findings/2026-12-18-mcp-leapdoctor-root-rce.md), **high**); ruian **C2** maxima unenforced; contracts **resilient** (XXE-safe, capped)
+- [x] *(extra)* LeapDoctor privileged tools (zypper remote RPM, systemctl enum) — *tool abuse* — [finding](findings/2026-12-18-mcp-leapdoctor-privileged-tools.md) · **vulnerable**
 
 ## Target 3 — AiStack gateway
 
